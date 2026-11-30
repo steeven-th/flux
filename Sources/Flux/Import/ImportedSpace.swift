@@ -25,6 +25,8 @@ struct ImportedSpace: Identifiable {
 struct ImportedTab {
     let title: String
     let url: String
+    /// The name the user gave the tab, from a Flux export.
+    var customTitle: String? = nil
 }
 
 indirect enum ImportedItem {
@@ -32,6 +34,8 @@ indirect enum ImportedItem {
     case folder(title: String, items: [ImportedItem])
     /// `shares` are the parts of the width the browser kept, nil for equal ones.
     case split(tabs: [ImportedTab], shares: [Double?], isVertical: Bool)
+    /// From a Flux export: its tabs come from the source once added.
+    case liveFolder(title: String, source: LiveSource)
 
     /// Every tab, folders and splits opened up.
     var tabs: [ImportedTab] {
@@ -39,6 +43,7 @@ indirect enum ImportedItem {
         case .tab(let tab): [tab]
         case .folder(_, let items): items.flatMap(\.tabs)
         case .split(let tabs, _, _): tabs
+        case .liveFolder: []
         }
     }
 }

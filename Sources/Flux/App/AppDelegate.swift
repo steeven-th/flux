@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -192,6 +193,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The first link rule that matches decides where the link opens, the Links settings otherwise.
     private func openFromOtherApp(_ url: URL, from app: SourceApp?) {
         guard let state = regularState else { return }
+        if url.isFileURL, url.pathExtension == UTType.fluxSpaces.preferredFilenameExtension {
+            windows.first { $0.state === state }?.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            // After the launch or the open event, which a modal alert would hold up.
+            DispatchQueue.main.async { SpaceExportPanel.importFile(at: url, into: state) }
+            return
+        }
         if let app, app.bundleID != Bundle.main.bundleIdentifier { state.noteLinkSource(app) }
         let rule = state.linkRule(for: url, from: app)
         let spaceID = rule?.spaceID ?? state.selectedSpaceID
@@ -341,6 +349,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func importFromBrowser(_ sender: Any?) {
         guard let state else { return }
         ImportWindowController.show(state: state)
+    }
+
+    @objc func importSpaces(_ sender: Any?) {
+        guard let state = regularState else { return }
+        SpaceExportPanel.chooseFileToImport(into: state)
+    }
+
+    @objc func exportSpaces(_ sender: Any?) {
+        guard let state = regularState else { return }
+        SpaceExportPanel.export(from: state)
     }
 
     @objc func addSplitPane(_ sender: Any?) {

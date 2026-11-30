@@ -73,11 +73,21 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.html, public.xhtml]
+          - CFBundleTypeName: Flux spaces
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.flux-browser.spaces]
         # Lets SwiftUI and AppKit drag and drop agree on the sidebar's own items.
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: com.flux-browser.sidebar-item
             UTTypeDescription: Flux sidebar item
             UTTypeConformsTo: [public.data]
+          # Spaces exported to a file, which Flux adds back.
+          - UTTypeIdentifier: com.flux-browser.spaces
+            UTTypeDescription: Flux spaces
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [fluxspaces]
     dependencies:
       - package: GRDB
       - package: Sparkle

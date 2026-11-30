@@ -41,6 +41,15 @@ struct SidebarImporter {
                 nodes.append(folder)
                 var inner: String?
                 add(children, section: section, parentID: folder.id, depth: depth + 1, after: &inner)
+            case .liveFolder(let title, let source):
+                guard section == .favorites, depth + 1 <= BrowserState.maxFolderDepth else { continue }
+                var folder = SidebarNode(
+                    id: UUID(), spaceID: spaceID, parentID: parentID, kind: .folder, section: section,
+                    position: next(&last), title: title, url: nil, originalURL: nil,
+                    isExpanded: true, lastActiveAt: nil, createdAt: Date()
+                )
+                folder.liveSource = source
+                nodes.append(folder)
             case .split(let tabs, let shares, let isVertical):
                 guard section != .pinned, tabs.count > 1 else {
                     add(tabs.map(ImportedItem.tab), section: section, parentID: parentID, depth: depth, after: &last)
@@ -67,12 +76,14 @@ struct SidebarImporter {
         if let cache, cache.image(for: tab.url) == nil, let image = favicons.image(for: tab.url) {
             cache.store(image, for: tab.url)
         }
-        return SidebarNode(
+        var node = SidebarNode(
             id: UUID(), spaceID: spaceID, parentID: parentID, kind: .tab, section: section,
             position: position, title: tab.title, url: tab.url,
             originalURL: section == .today ? nil : tab.url,
             isExpanded: true, lastActiveAt: Date(), createdAt: Date()
         )
+        node.customTitle = tab.customTitle
+        return node
     }
 
     private func next(_ last: inout String?) -> String {

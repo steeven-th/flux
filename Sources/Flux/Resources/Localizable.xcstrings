@@ -311,6 +311,56 @@
         }
       }
     },
+    "Add Spaces" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter les espaces"
+          }
+        }
+      }
+    },
+    "Add %lld spaces to Flux?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld space to Flux?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld spaces to Flux?"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ajouter %lld espace à Flux ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ajouter %lld espaces à Flux ?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add a Color" : {
       "localizations" : {
         "fr" : {
@@ -1561,6 +1611,16 @@
         }
       }
     },
+    "Each one comes as a new space, with its pinned tabs and favorites, and a profile of its own." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun arrive comme un nouvel espace, avec ses onglets épinglés, ses favoris et son propre profil."
+          }
+        }
+      }
+    },
     "Each profile has its own search engine, passwords and browsing data." : {
       "localizations" : {
         "fr" : {
@@ -1711,6 +1771,26 @@
         }
       }
     },
+    "Export Spaces…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les espaces…"
+          }
+        }
+      }
+    },
+    "Export Space…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter l'espace…"
+          }
+        }
+      }
+    },
     "Export them from %@, in Settings > Passwords > ⋯ > Export Passwords, then import the file here." : {
       "localizations" : {
         "fr" : {
@@ -1837,6 +1917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flux"
+          }
+        }
+      }
+    },
+    "Flux Spaces" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaces Flux"
           }
         }
       }
@@ -2207,6 +2297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importer"
+          }
+        }
+      }
+    },
+    "Import Spaces…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer des espaces…"
           }
         }
       }
@@ -2741,6 +2841,16 @@
         }
       }
     },
+    "Pinned tabs, favorites and how each space looks. History, passwords and sign-ins stay in Flux." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les onglets épinglés, les favoris et l'apparence de chaque espace. L'historique, les mots de passe et les connexions restent dans Flux."
+          }
+        }
+      }
+    },
     "Rename" : {
       "localizations" : {
         "fr" : {
@@ -2797,6 +2907,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom de l'onglet"
+          }
+        }
+      }
+    },
+    "These spaces come from a newer version of Flux. Update Flux to add them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces espaces viennent d'une version plus récente de Flux. Mettez Flux à jour pour les ajouter."
+          }
+        }
+      }
+    },
+    "These spaces can't be added." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'ajouter ces espaces."
+          }
+        }
+      }
+    },
+    "The file isn't a Flux spaces file, or it is damaged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n'est pas un fichier d'espaces Flux, ou il est endommagé."
           }
         }
       }

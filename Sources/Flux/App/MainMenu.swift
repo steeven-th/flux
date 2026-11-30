@@ -44,6 +44,8 @@ enum MainMenu {
             NSMenuItem(title: String(localized: "Print…"), action: #selector(AppDelegate.printPage(_:)), keyEquivalent: "p"),
             .separator(),
             NSMenuItem(title: String(localized: "Import from Another Browser…"), action: #selector(AppDelegate.importFromBrowser(_:)), keyEquivalent: ""),
+            NSMenuItem(title: String(localized: "Import Spaces…"), action: #selector(AppDelegate.importSpaces(_:)), keyEquivalent: ""),
+            NSMenuItem(title: String(localized: "Export Spaces…"), action: #selector(AppDelegate.exportSpaces(_:)), keyEquivalent: ""),
         ])))
         menu.addItem(submenu(title: String(localized: "Edit"), items: [
             NSMenuItem(title: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z"),

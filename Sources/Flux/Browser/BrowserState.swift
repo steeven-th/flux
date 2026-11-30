@@ -2244,6 +2244,34 @@ final class BrowserState {
         if let shownSpace { selectedSpaceID = shownSpace }
     }
 
+    /// Each space of a Flux export becomes a new space, with a profile of its own.
+    func addSpaces(from export: SpaceExport) {
+        var firstSpace: UUID?
+        for space in export.spaces {
+            let spaceID = createSpace(name: space.name, icon: space.icon, color: space.theme.color, theme: space.theme)
+            firstSpace = firstSpace ?? spaceID
+            var importer = SidebarImporter(spaceID: spaceID, favicons: space.icons, cache: faviconCaches[spaceID])
+            // Named as in Arc: its favorites go to the grid, which takes twelve tabs, and the others
+            // go first among favorites, before Arc's pinned tabs.
+            let grid = space.favorites.map(\.imported).flatMap(\.tabs).map(ImportedItem.tab)
+            importer.add(Array(grid.prefix(Self.maxPinnedTabs)), section: .pinned, after: nil)
+            importer.add(grid.dropFirst(Self.maxPinnedTabs) + space.pinned.map(\.imported), section: .favorites, after: nil)
+            save { try profileDatabases[spaceID]?.save(importer.nodes) }
+            for node in importer.nodes {
+                switch node.kind {
+                case .tab: tabs.append(makeTab(node))
+                case .folder: folders.append(Folder(node: node))
+                case .split: splits.append(Split(node: node))
+                }
+            }
+            for folder in folders where folder.spaceID == spaceID && folder.liveSource != nil {
+                refresh(folder, marksNewUnread: false)
+            }
+        }
+        sidebarRevision += 1
+        if let firstSpace { selectedSpaceID = firstSpace }
+    }
+
     func importedExtensions(in spaceID: UUID) -> [ImportedExtension] {
         _ = settingsRevision
         return (try? appDatabase.setting("\(Self.importedExtensionsKey) \(spaceID)"))

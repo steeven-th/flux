@@ -176,6 +176,7 @@ struct SpaceBar: View {
         .help(index < 9 ? "\(space.name) (⌃\(index + 1))" : space.name)
         .contextMenu {
             Button("Customize Space…") { editedSpaceID = space.id }
+            Button("Export Space…") { SpaceExportPanel.export([space.id], from: state) }
             Button("Delete Space…", role: .destructive) { spaceToDelete = space }
                 .disabled(state.spaces.count == 1)
         }
