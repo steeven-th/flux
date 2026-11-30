@@ -2250,7 +2250,7 @@ final class BrowserState {
         for space in export.spaces {
             let spaceID = createSpace(name: space.name, icon: space.icon, color: space.theme.color, theme: space.theme)
             firstSpace = firstSpace ?? spaceID
-            var importer = SidebarImporter(spaceID: spaceID, favicons: space.icons, cache: faviconCaches[spaceID])
+            var importer = SidebarImporter(spaceID: spaceID, favicons: ExportedIcons(space.favorites + space.pinned), cache: faviconCaches[spaceID])
             // Named as in Arc: its favorites go to the grid, which takes twelve tabs, and the others
             // go first among favorites, before Arc's pinned tabs.
             let grid = space.favorites.map(\.imported).flatMap(\.tabs).map(ImportedItem.tab)
@@ -2270,6 +2270,25 @@ final class BrowserState {
         }
         sidebarRevision += 1
         if let firstSpace { selectedSpaceID = firstSpace }
+    }
+
+    /// A folder shared by a link goes at the end of the space's favorites.
+    func addFolder(_ folder: SpaceExport.Item, to spaceID: UUID) {
+        var importer = SidebarImporter(spaceID: spaceID, favicons: ExportedIcons([folder]), cache: faviconCaches[spaceID])
+        importer.add([folder.imported], section: .favorites, after: entries(in: .favorites, parentID: nil, spaceID: spaceID).last?.node.position)
+        save { try profileDatabases[spaceID]?.save(importer.nodes) }
+        var added: [Folder] = []
+        for node in importer.nodes {
+            switch node.kind {
+            case .tab: tabs.append(makeTab(node))
+            case .folder: added.append(Folder(node: node))
+            case .split: splits.append(Split(node: node))
+            }
+        }
+        folders.append(contentsOf: added)
+        for folder in added where folder.liveSource != nil { refresh(folder, marksNewUnread: false) }
+        selectedSpaceID = spaceID
+        sidebarRevision += 1
     }
 
     func importedExtensions(in spaceID: UUID) -> [ImportedExtension] {

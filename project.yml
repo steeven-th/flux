@@ -68,6 +68,9 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: Web site URL
             CFBundleURLSchemes: [http, https]
+          # flux://add#… adds a folder or a space shared by a link.
+          - CFBundleURLName: Flux shared link
+            CFBundleURLSchemes: [flux]
         CFBundleDocumentTypes:
           - CFBundleTypeName: HTML document
             CFBundleTypeRole: Viewer

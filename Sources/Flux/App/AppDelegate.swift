@@ -193,6 +193,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The first link rule that matches decides where the link opens, the Links settings otherwise.
     private func openFromOtherApp(_ url: URL, from app: SourceApp?) {
         guard let state = regularState else { return }
+        if url.scheme == SharedLink.scheme {
+            windows.first { $0.state === state }?.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate()
+            DispatchQueue.main.async { Sharing.open(url, into: state) }
+            return
+        }
         if url.isFileURL, url.pathExtension == UTType.fluxSpaces.preferredFilenameExtension {
             windows.first { $0.state === state }?.window?.makeKeyAndOrderFront(nil)
             NSApp.activate()

@@ -311,6 +311,16 @@
         }
       }
     },
+    "Add Folder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter le dossier"
+          }
+        }
+      }
+    },
     "Add Spaces" : {
       "localizations" : {
         "fr" : {
@@ -451,6 +461,16 @@
         }
       }
     },
+    "Add the folder “%@” to Flux?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter le dossier « %@ » à Flux ?"
+          }
+        }
+      }
+    },
     "Add to Favorites" : {
       "localizations" : {
         "fr" : {
@@ -547,6 +567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clé d'API"
+          }
+        }
+      }
+    },
+    "Anyone with the link sees its tabs on flux-browser.com and can add them to Flux. The tabs travel in the link itself, the site keeps nothing. Later changes don't follow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute personne qui a le lien voit ses onglets sur flux-browser.com et peut les ajouter à Flux. Les onglets voyagent dans le lien lui-même, le site ne garde rien. Les modifications faites ensuite ne suivent pas."
           }
         }
       }
@@ -1287,6 +1317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copier l’adresse du lien"
+          }
+        }
+      }
+    },
+    "Copy Links" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier les liens"
           }
         }
       }
@@ -2461,6 +2501,16 @@
         }
       }
     },
+    "It fills itself from its source, among the favorites of the space you choose." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il se remplit depuis sa source, parmi les favoris de l'espace choisi."
+          }
+        }
+      }
+    },
     "It holds %lld tabs. They can go with it, or stay in its place." : {
       "localizations" : {
         "en" : {
@@ -2507,6 +2557,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il sera retiré de « %@ »."
+          }
+        }
+      }
+    },
+    "Its %lld tabs go among the favorites of the space you choose." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld tab goes among the favorites of the space you choose."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Its %lld tabs go among the favorites of the space you choose."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Son %lld onglet va parmi les favoris de l'espace choisi."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ses %lld onglets vont parmi les favoris de l'espace choisi."
+                }
+              }
+            }
           }
         }
       }
@@ -2891,6 +2981,26 @@
         }
       }
     },
+    "Share Folder…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager le dossier…"
+          }
+        }
+      }
+    },
+    "Share Space…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager l'espace…"
+          }
+        }
+      }
+    },
     "Shuffle" : {
       "localizations" : {
         "fr" : {
@@ -2907,6 +3017,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom de l'onglet"
+          }
+        }
+      }
+    },
+    "The link to “%@” is copied." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien vers « %@ » est copié."
+          }
+        }
+      }
+    },
+    "The link is long, and some apps may cut it. For many tabs, export them to a file instead." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien est long et certaines apps peuvent le couper. Pour beaucoup d'onglets, exportez-les plutôt dans un fichier."
+          }
+        }
+      }
+    },
+    "The link isn't complete. Ask for it again, or copy all of it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien est incomplet. Demandez-le à nouveau, ou copiez-le en entier."
           }
         }
       }
@@ -2937,6 +3077,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce fichier n'est pas un fichier d'espaces Flux, ou il est endommagé."
+          }
+        }
+      }
+    },
+    "This link can't be added." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d'ajouter ce lien."
           }
         }
       }

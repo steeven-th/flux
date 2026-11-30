@@ -47,3 +47,21 @@ The file is JSON. `version` goes up when its format changes, and a Flux too old 
 instead of adding part of it. It names the parts of a space as Arc does, as most browsers that
 import from Arc follow it: `favorites` holds the icons at the top of the sidebar, Flux's pinned
 tabs, and `pinned` holds the tabs below them with their folders, Flux's favorites.
+
+## Sharing a folder or a space
+
+Right-click a folder and choose Share Folder…, or a space and choose Share Space…, to copy a link
+to it. Anyone with the link sees its tabs on flux-browser.com/share, in any browser, and Add to Flux
+adds them to their own Flux, which asks first and opens none of them. A shared folder goes among the
+favorites of the space they choose.
+
+The tabs travel in the link itself: the same JSON as an exported file, without the icons,
+compressed with raw DEFLATE and encoded in base64url after the `#`. Browsers never send that part to
+the server, so the site stores nothing and needs no account. The link is a copy and doesn't follow
+later changes. Very long links can be cut by some apps, and a file works better for many tabs.
+
+Only `http` and `https` addresses become tabs, from a link as from a file. `flux://add#…` is the
+same content for Flux itself.
+
+Copy Links, in a folder's menu, copies its tabs as a Markdown list, and as HTML for the apps that
+keep links.

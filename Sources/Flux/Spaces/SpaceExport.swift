@@ -13,7 +13,9 @@ struct SpaceExport: Codable {
     static let currentVersion = 1
 
     var version = Self.currentVersion
-    var spaces: [Space]
+    var spaces: [Space] = []
+    /// A folder shared on its own, by a link.
+    var folder: Item?
 
     struct Space: Codable {
         var name: String
@@ -53,6 +55,55 @@ struct SpaceExport: Codable {
     static func decoded(from data: Data) throws -> SpaceExport {
         let export = try JSONDecoder().decode(SpaceExport.self, from: data)
         guard export.version <= currentVersion else { throw ExportError.newerVersion }
+        return export.keepingWebPagesOnly()
+    }
+
+    /// The file or the link may come from someone else: only web pages become tabs.
+    private func keepingWebPagesOnly() -> SpaceExport {
+        func isWebPage(_ address: String?) -> Bool {
+            guard let scheme = address.flatMap(URL.init(string:))?.scheme?.lowercased() else { return false }
+            return scheme == "https" || scheme == "http"
+        }
+        func filter(_ items: [Item]) -> [Item] {
+            items.compactMap { item in
+                var item = item
+                switch item.kind {
+                case .tab:
+                    return isWebPage(item.url) ? item : nil
+                case .liveFolder:
+                    guard let source = item.source, source.kind != .feed || isWebPage(source.value) else { return nil }
+                    return item
+                case .folder, .split:
+                    item.items = filter(item.items ?? [])
+                    return item
+                }
+            }
+        }
+        var export = self
+        for index in export.spaces.indices {
+            export.spaces[index].favorites = filter(export.spaces[index].favorites)
+            export.spaces[index].pinned = filter(export.spaces[index].pinned)
+        }
+        export.folder = export.folder.flatMap { filter([$0]).first }
+        return export
+    }
+
+    /// For a link, which gets long quickly: the tabs get their icons once their page loads.
+    func withoutIcons() -> SpaceExport {
+        func strip(_ items: [Item]) -> [Item] {
+            items.map { item in
+                var item = item
+                item.icon = nil
+                item.items = item.items.map(strip)
+                return item
+            }
+        }
+        var export = self
+        for index in export.spaces.indices {
+            export.spaces[index].favorites = strip(export.spaces[index].favorites)
+            export.spaces[index].pinned = strip(export.spaces[index].pinned)
+        }
+        export.folder = export.folder.map { strip([$0])[0] }
         return export
     }
 
@@ -65,25 +116,22 @@ struct SpaceExport: Codable {
     }
 }
 
-extension SpaceExport.Space {
-    /// The icons of its tabs, for the importer to keep.
-    var icons: some SiteIcons {
-        var images: [String: NSImage] = [:]
-        func collect(_ items: [SpaceExport.Item]) {
-            for item in items {
-                if let url = item.url, let icon = item.icon, let data = Data(base64Encoded: icon), let image = NSImage(data: data) {
-                    images[url] = image
-                }
-                collect(item.items ?? [])
-            }
-        }
-        collect(favorites + pinned)
-        return ExportedIcons(images: images)
-    }
-}
+/// The icons of the tabs, for the importer to keep.
+struct ExportedIcons: SiteIcons {
+    private var images: [String: NSImage] = [:]
 
-private struct ExportedIcons: SiteIcons {
-    let images: [String: NSImage]
+    init(_ items: [SpaceExport.Item]) {
+        collect(items)
+    }
+
+    private mutating func collect(_ items: [SpaceExport.Item]) {
+        for item in items {
+            if let url = item.url, let icon = item.icon, let data = Data(base64Encoded: icon), let image = NSImage(data: data) {
+                images[url] = image
+            }
+            collect(item.items ?? [])
+        }
+    }
 
     func image(for url: String) -> NSImage? {
         images[url]
@@ -120,18 +168,22 @@ extension BrowserState {
         })
     }
 
+    /// A live folder's tabs come back from its source.
+    func exported(_ folder: Folder) -> SpaceExport.Item {
+        if var source = folder.liveSource {
+            source.dismissed = []
+            return SpaceExport.Item(kind: .liveFolder, title: folder.title, source: source)
+        }
+        return SpaceExport.Item(kind: .folder, title: folder.title, items: exportedItems(in: .favorites, parentID: folder.id, spaceID: folder.spaceID))
+    }
+
     private func exportedItems(in section: SidebarNode.Section, parentID: UUID?, spaceID: UUID) -> [SpaceExport.Item] {
         entries(in: section, parentID: parentID, spaceID: spaceID).map { entry in
             switch entry {
             case .tab(let tab):
                 return exportedItem(tab)
             case .folder(let folder):
-                // Its tabs come back from the source.
-                if var source = folder.liveSource {
-                    source.dismissed = []
-                    return SpaceExport.Item(kind: .liveFolder, title: folder.title, source: source)
-                }
-                return SpaceExport.Item(kind: .folder, title: folder.title, items: exportedItems(in: section, parentID: folder.id, spaceID: spaceID))
+                return exported(folder)
             case .split(let split):
                 return SpaceExport.Item(kind: .split, title: "", items: panes(of: split).map(exportedItem), isVertical: split.isVertical)
             }

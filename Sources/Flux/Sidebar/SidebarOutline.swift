@@ -537,6 +537,17 @@ struct SidebarOutline: NSViewRepresentable {
             }
         }
 
+        private func addSharing(of folder: Folder, to menu: NSMenu) {
+            menu.addItem(MenuAction.item("Share Folder…") { [weak self] in
+                guard let self else { return }
+                Sharing.share(SpaceExport(folder: self.state.exported(folder)), named: folder.title)
+            })
+            menu.addItem(MenuAction.item("Copy Links") { [weak self] in
+                guard let self else { return }
+                Sharing.copyLinks(of: self.state.exported(folder))
+            })
+        }
+
         func menuNeedsUpdate(_ menu: NSMenu) {
             menu.removeAllItems()
             guard let outline else { return }
@@ -603,6 +614,8 @@ struct SidebarOutline: NSViewRepresentable {
                 })
                 menu.addItem(MenuAction.item("Stop Updating") { [weak self] in self?.state.stopUpdating(folder) })
                 menu.addItem(.separator())
+                addSharing(of: folder, to: menu)
+                menu.addItem(.separator())
                 menu.addItem(MenuAction.item("Delete Live Folder") { [weak self] in self?.state.delete(folder) })
             case let folder as Folder:
                 menu.addItem(MenuAction.item("Rename Folder") { folder.isEditingTitle = true })
@@ -611,6 +624,8 @@ struct SidebarOutline: NSViewRepresentable {
                 }
                 newFolder.isEnabled = state.canPlace(nil, in: folder.id)
                 menu.addItem(newFolder)
+                menu.addItem(.separator())
+                addSharing(of: folder, to: menu)
                 menu.addItem(.separator())
                 menu.addItem(MenuAction.item("Delete Folder…") { [weak self] in
                     guard let self else { return }
