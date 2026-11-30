@@ -94,6 +94,13 @@ final class PaneView: NSView {
         layoutContents()
     }
 
+    /// Undocumented: the parts of the title bar that AppKit leaves to the view instead of moving or
+    /// zooming the window. The page is drawn in another process, so AppKit takes it for see-through.
+    /// Chromium does the same for its own windows.
+    @objc func _opaqueRectForWindowMoveWhenInTitlebar() -> NSRect {
+        bounds
+    }
+
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         guard newWindow == nil else { return }
         findBar.hide()
