@@ -1262,7 +1262,7 @@ final class BrowserState {
 
     private func archive(_ tab: Tab) {
         guard !tab.url.isEmpty else { return }
-        let archived = ArchivedTab(id: UUID(), spaceID: tab.spaceID, title: tab.title, url: tab.url, archivedAt: Date())
+        let archived = ArchivedTab(id: UUID(), spaceID: tab.spaceID, title: tab.customTitle ?? tab.title, url: tab.url, archivedAt: Date())
         save { try profileDatabases[tab.spaceID]?.archive(archived) }
         archiveRevision += 1
     }
@@ -1786,6 +1786,16 @@ final class BrowserState {
         guard !title.isEmpty else { return }
         folder.rename(title)
         save { try profileDatabases[folder.spaceID]?.save(folder.node) }
+    }
+
+    /// The page's own title, unchanged, leaves the tab following the page.
+    func rename(_ tab: Tab, to name: String) {
+        tab.isEditingTitle = false
+        var name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if tab.customTitle == nil, name == tab.title { name = "" }
+        guard name != (tab.customTitle ?? "") else { return }
+        tab.rename(name)
+        save { try profileDatabases[tab.spaceID]?.save(tab.node) }
     }
 
     func setExpanded(_ folder: Folder, _ isExpanded: Bool) {

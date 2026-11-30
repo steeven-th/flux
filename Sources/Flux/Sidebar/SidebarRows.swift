@@ -42,6 +42,8 @@ struct TabRow: View {
     var onClose: () -> Void = {}
     var groupHover: GroupHover?
     var onCloseGroup: (() -> Void)?
+    var onRename: (String) -> Void = { _ in }
+    var onBeginEditing: () -> Void = {}
 
     @State private var isHovered = false
 
@@ -71,11 +73,15 @@ struct TabRow: View {
             // Before the title, so the buttons shown on hover don't move it.
             AudioButton(tab: tab)
 
-            Text(tab.displayTitle)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                // Arc dims tabs whose page isn't loaded.
-                .opacity(tab.isLoaded ? 1 : 0.6)
+            if tab.isEditingTitle {
+                RenameField("Tab name", text: tab.customTitle ?? tab.title, onRename: onRename, onBeginEditing: onBeginEditing)
+            } else {
+                Text(tab.displayTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    // Arc dims tabs whose page isn't loaded.
+                    .opacity(tab.isLoaded ? 1 : 0.6)
+            }
 
             Spacer(minLength: 0)
 
@@ -97,7 +103,7 @@ struct TabRow: View {
                     .buttonStyle(.borderless)
                     .help("Close Group")
                 }
-            } else if isHovered {
+            } else if isHovered, !tab.isEditingTitle {
                 Button(action: tab.isLoaded ? onUnload : onClose) {
                     Image(systemName: tab.isLoaded ? "minus" : "xmark")
                         .font(.system(size: 10, weight: .semibold))
@@ -121,9 +127,6 @@ struct FolderRow: View {
     let onRename: (String) -> Void
     let onBeginEditing: () -> Void
 
-    @State private var draft = ""
-    @FocusState private var isFocused: Bool
-
     var body: some View {
         HStack(spacing: 8) {
             if let source = folder.liveSource {
@@ -137,23 +140,7 @@ struct FolderRow: View {
                     .animation(.easeInOut(duration: 0.2), value: folder.isExpanded)
             }
             if folder.isEditingTitle {
-                TextField("Folder name", text: $draft)
-                    .textFieldStyle(.plain)
-                    .focused($isFocused)
-                    .onSubmit { onRename(draft) }
-                    .onAppear {
-                        draft = folder.title
-                        onBeginEditing()
-                        isFocused = true
-                    }
-                    .onChange(of: isFocused) { _, focused in
-                        if !focused { onRename(draft) }
-                    }
-                    // Clicking the page leaves the field focused in a window that is no longer
-                    // key, so the edit ends when Flux's window loses the keyboard.
-                    .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
-                        if folder.isEditingTitle { onRename(draft) }
-                    }
+                RenameField("Folder name", text: folder.title, onRename: onRename, onBeginEditing: onBeginEditing)
             } else {
                 Text(folder.title).lineLimit(1)
             }
@@ -164,6 +151,53 @@ struct FolderRow: View {
         }
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
+    }
+}
+
+/// A folder's or a tab's title being edited in its row. Return or a click away keeps it, Escape
+/// leaves it as it was.
+struct RenameField: View {
+    let placeholder: LocalizedStringKey
+    let text: String
+    let onRename: (String) -> Void
+    let onBeginEditing: () -> Void
+
+    @State private var draft = ""
+    @State private var isDone = false
+    @FocusState private var isFocused: Bool
+
+    init(_ placeholder: LocalizedStringKey, text: String, onRename: @escaping (String) -> Void, onBeginEditing: @escaping () -> Void) {
+        self.placeholder = placeholder
+        self.text = text
+        self.onRename = onRename
+        self.onBeginEditing = onBeginEditing
+    }
+
+    var body: some View {
+        TextField(placeholder, text: $draft)
+            .textFieldStyle(.plain)
+            .focused($isFocused)
+            .onSubmit { finish(draft) }
+            .onExitCommand { finish(text) }
+            .onAppear {
+                draft = text
+                onBeginEditing()
+                isFocused = true
+            }
+            .onChange(of: isFocused) { _, focused in
+                if !focused { finish(draft) }
+            }
+            // Clicking the page leaves the field focused in a window that is no longer key, so
+            // the edit ends when Flux's window loses the keyboard.
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in
+                finish(draft)
+            }
+    }
+
+    private func finish(_ title: String) {
+        guard !isDone else { return }
+        isDone = true
+        onRename(title)
     }
 }
 

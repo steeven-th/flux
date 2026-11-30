@@ -293,6 +293,7 @@ struct PinnedGrid: NSViewRepresentable {
                 menu.addItem(MenuAction.item("Go Back to Original Page") { tab.goBackToOriginalURL() })
             }
             menu.addItem(MenuAction.item("Unload") { [weak self] in self?.state.close(tab) })
+            menu.addItem(MenuAction.item("Rename Tab…") { [weak self] in self?.askName(for: tab) })
             let everySpace = MenuAction.item("Show in All Spaces") { [weak self] in
                 guard let self else { return }
                 if self.state.isShownInEverySpace(tab) {
@@ -317,6 +318,22 @@ struct PinnedGrid: NSViewRepresentable {
             unpin.submenu = submenu
             menu.addItem(unpin)
             return menu
+        }
+
+        /// A tile has no room for its title, which shows in its help tag.
+        private func askName(for tab: Tab) {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Rename Tab")
+            alert.informativeText = String(localized: "Leave it empty to show the page's title.")
+            let field = NSTextField(string: tab.customTitle ?? tab.title)
+            field.placeholderString = tab.title
+            field.frame = NSRect(x: 0, y: 0, width: 260, height: 22)
+            alert.accessoryView = field
+            alert.addButton(withTitle: String(localized: "Rename"))
+            alert.addButton(withTitle: String(localized: "Cancel"))
+            alert.window.initialFirstResponder = field
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            state.rename(tab, to: field.stringValue)
         }
     }
 }

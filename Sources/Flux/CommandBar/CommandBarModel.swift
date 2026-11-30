@@ -142,10 +142,10 @@ final class CommandBarModel {
             return recent.prefix(Self.maximumSuggestions).map(Suggestion.tab)
         }
 
-        let matches = tabs.filter { $0.title.localizedStandardContains(text) || $0.url.localizedStandardContains(text) }
+        let matches = tabs.filter { $0.displayTitle.localizedStandardContains(text) || $0.url.localizedStandardContains(text) }
         // A tab whose title or site starts with the text is most likely the one wanted, as in Arc.
         let best = matches.first { tab in
-            tab.title.range(of: text, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
+            tab.displayTitle.range(of: text, options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
                 || (URL(string: tab.url)?.host() ?? "").replacingOccurrences(of: "www.", with: "")
                     .range(of: text, options: [.anchored, .caseInsensitive]) != nil
         }

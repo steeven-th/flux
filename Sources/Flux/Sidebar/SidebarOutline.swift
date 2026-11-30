@@ -30,6 +30,7 @@ struct SidebarOutline: NSViewRepresentable {
         outline.menu = context.coordinator.contextMenu
         outline.target = context.coordinator
         outline.action = #selector(Coordinator.clickRow)
+        outline.doubleAction = #selector(Coordinator.doubleClickRow)
         outline.middleClickHandler = { [weak coordinator = context.coordinator] item in
             if let tab = item as? Tab { coordinator?.state.close(tab) }
         }
@@ -254,6 +255,17 @@ struct SidebarOutline: NSViewRepresentable {
             return state.members(of: head).last === tab ? .bottom : .middle
         }
 
+        private func renamable(_ row: TabRow) -> TabRow {
+            var row = row
+            let tab = row.tab
+            row.onRename = { [weak self] name in self?.state.rename(tab, to: name) }
+            row.onBeginEditing = { [weak self] in
+                // The page may have the keyboard. The field needs Flux's window to be key.
+                self?.outline?.window?.makeKey()
+            }
+            return row
+        }
+
         func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
             let row: AnyView
             switch item {
@@ -264,11 +276,11 @@ struct SidebarOutline: NSViewRepresentable {
             case let tab as Tab where state.isGroupHead(tab):
                 // As in Dia, the group's cross closes all of it, and its first tab has none of
                 // its own.
-                row = AnyView(TabRow(tab: tab, groupHover: groupHover, onCloseGroup: { [weak self] in
+                row = AnyView(renamable(TabRow(tab: tab, groupHover: groupHover, onCloseGroup: { [weak self] in
                     self?.state.closeGroup(tab)
-                }))
+                })))
             case let tab as Tab:
-                row = AnyView(TabRow(tab: tab) { [weak self] in
+                row = AnyView(renamable(TabRow(tab: tab) { [weak self] in
                     self?.state.unload(tab)
                 } onClose: { [weak self] in
                     guard let self else { return }
@@ -278,7 +290,7 @@ struct SidebarOutline: NSViewRepresentable {
                     } else {
                         self.state.close(tab)
                     }
-                })
+                }))
             case let split as Split:
                 row = AnyView(SplitRow(state: state, split: split) { [weak self] tab in
                     self?.state.closePane(tab)
@@ -342,6 +354,12 @@ struct SidebarOutline: NSViewRepresentable {
             default:
                 break
             }
+        }
+
+        /// As in Arc, a double click on a tab renames it.
+        @objc func doubleClickRow() {
+            guard let outline, outline.clickedRow >= 0, let tab = outline.item(atRow: outline.clickedRow) as? Tab else { return }
+            tab.isEditingTitle = true
         }
 
         func toggle(_ item: Any) {
@@ -513,6 +531,7 @@ struct SidebarOutline: NSViewRepresentable {
                 split.isEnabled = state.canSplit(with: tab)
                 menu.addItem(split)
                 menu.addItem(MenuAction.item("Duplicate") { [weak self] in self?.state.duplicate(tab) })
+                menu.addItem(MenuAction.item("Rename Tab") { tab.isEditingTitle = true })
                 menu.addItem(.separator())
                 if state.isGroupHead(tab) {
                     menu.addItem(MenuAction.item("Close Group") { [weak self] in self?.state.closeGroup(tab) })

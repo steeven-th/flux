@@ -8,6 +8,9 @@ final class Tab: NSObject, Identifiable {
     let spaceID: UUID
     private(set) var url: String
     private(set) var title: String
+    /// The name the user gave the tab, over the page's title.
+    private(set) var customTitle: String?
+    var isEditingTitle = false
     private(set) var favicon: NSImage?
     private(set) var isLoaded = false
     private(set) var canGoBack = false
@@ -94,6 +97,7 @@ final class Tab: NSObject, Identifiable {
         spaceID = node.spaceID
         url = node.url ?? ""
         title = node.title
+        customTitle = node.customTitle
         sleepDelay = node.sleepDelay
         isUnread = node.isUnread
         self.node = node
@@ -130,7 +134,13 @@ final class Tab: NSObject, Identifiable {
     }
 
     var displayTitle: String {
-        title.isEmpty ? url : title
+        customTitle ?? (title.isEmpty ? url : title)
+    }
+
+    /// An empty name gives the tab its page's title back.
+    func rename(_ name: String) {
+        customTitle = name.isEmpty ? nil : name
+        node.customTitle = customTitle
     }
 
     var isPinned: Bool {

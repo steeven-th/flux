@@ -25,6 +25,8 @@ struct SidebarNode: Codable, Identifiable, FetchableRecord, PersistableRecord {
     var section: Section
     var position: String
     var title: String
+    /// For tabs, the name the user gave them, shown instead of the page's title.
+    var customTitle: String?
     var url: String?
     /// For kept tabs (pinned or favorites), the page they were kept on, which they can go back to.
     var originalURL: String?
@@ -170,6 +172,11 @@ final class ProfileDatabase: Sendable {
                 t.add(column: "liveSource", .text)
                 t.add(column: "liveItemID", .text)
                 t.add(column: "isUnread", .boolean).notNull().defaults(to: false)
+            }
+        }
+        migrator.registerMigration("v12 tab names") { db in
+            try db.alter(table: "node") { t in
+                t.add(column: "customTitle", .text)
             }
         }
         return migrator

@@ -2591,6 +2591,16 @@
         }
       }
     },
+    "Leave it empty to show the page's title." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez-le vide pour afficher le titre de la page."
+          }
+        }
+      }
+    },
     "Left" : {
       "localizations" : {
         "fr" : {
@@ -2731,6 +2741,36 @@
         }
       }
     },
+    "Rename" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "Rename Tab" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer l'onglet"
+          }
+        }
+      }
+    },
+    "Rename Tab…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer l'onglet…"
+          }
+        }
+      }
+    },
     "Save the changes to this space?" : {
       "localizations" : {
         "fr" : {
@@ -2747,6 +2787,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au hasard"
+          }
+        }
+      }
+    },
+    "Tab name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de l'onglet"
           }
         }
       }
