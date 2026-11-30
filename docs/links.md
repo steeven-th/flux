@@ -36,3 +36,6 @@ Settings > Links turns grouping off.
 To take a tab out of its group, right-click it and choose Remove from Group, or drag it out. Below
 the last tab of a group, the drop line follows the dragged tab: moved right, in line with the
 group's tabs, it joins the group, moved left it lands below it.
+
+To group tabs you already have, drag one right below another tab of Today and move it right, until
+the drop line is indented. The tab above heads the new group. More tabs join it the same way.

@@ -61,7 +61,7 @@ Architecture decisions are recorded in [docs/decisions](docs/decisions).
 [docs/previews.md](docs/previews.md) describes the previews of pinned tabs.
 [docs/extensions.md](docs/extensions.md) covers popups, side panels and their limits.
 [docs/tabs.md](docs/tabs.md) explains how to rename a tab.
-[docs/links.md](docs/links.md) explains where links from other apps open.
+[docs/links.md](docs/links.md) explains where links open, and how tabs are grouped.
 [docs/media.md](docs/media.md) describes the mini player and how it controls pages.
 [docs/shortcuts.md](docs/shortcuts.md) lists the keyboard shortcuts and how to change them.
 [docs/brand.md](docs/brand.md) describes the icon and the colors.

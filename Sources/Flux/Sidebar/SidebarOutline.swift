@@ -445,12 +445,12 @@ struct SidebarOutline: NSViewRepresentable {
             return .move
         }
 
-        /// Below the last tab of an open group, the dragged row decides: indented like the group's
-        /// tabs it joins the group, further left it lands below the group, and the drop line shows
-        /// which.
+        /// Below a tab of Today, the dragged row decides how far right it goes. Indented, it joins
+        /// the group of the tab above, or starts one with it. Below the last tab of an open group,
+        /// further left it lands below the group. The drop line shows which.
         /// Worked out from the drag, as AppKit proposes that gap in several ways, or not at all
         /// when the group ends the sidebar.
-        /// Which side of a group's end the drag is on, nil away from one.
+        /// Which of these places the drag is on, nil away from them.
         func groupEdgeZone(_ outlineView: NSOutlineView, info: NSDraggingInfo) -> String? {
             groupEdgeTarget(outlineView, info: info).map { target in
                 "\(target.item.map { ObjectIdentifier($0 as AnyObject).hashValue } ?? 0) \(target.index)"
@@ -460,23 +460,31 @@ struct SidebarOutline: NSViewRepresentable {
         private func groupEdgeTarget(_ outlineView: NSOutlineView, info: NSDraggingInfo) -> (item: Any?, index: Int)? {
             let point = outlineView.convert(info.draggingLocation, from: nil)
             let rowUnder = outlineView.row(at: point)
-            let rowAbove: Int
+            var rowAbove: Int
             if rowUnder < 0 {
                 guard outlineView.numberOfRows > 0, point.y > outlineView.rect(ofRow: outlineView.numberOfRows - 1).maxY else { return nil }
                 rowAbove = outlineView.numberOfRows - 1
             } else {
                 rowAbove = point.y > outlineView.rect(ofRow: rowUnder).midY ? rowUnder : rowUnder - 1
             }
-            guard rowAbove >= 0, let last = outlineView.item(atRow: rowAbove) as? Tab,
-                  let head = state.groupHead(of: last), outlineView.isItemExpanded(head),
-                  state.members(of: head).last === last else { return nil }
-            let headRow = outlineView.row(forItem: head)
-            guard headRow >= 0 else { return nil }
-            // The dragged row's left edge, wherever it was grabbed, halfway to the group's indent.
+            guard case .tab(let dragged)? = draggedEntry(info) else { return nil }
+            // The dragged row stays in its place while it moves, and isn't a tab to go under.
+            if rowAbove >= 0, outlineView.item(atRow: rowAbove) as? Tab === dragged { rowAbove -= 1 }
+            guard rowAbove >= 0, let above = outlineView.item(atRow: rowAbove) as? Tab else { return nil }
+            // The dragged row's left edge, wherever it was grabbed, halfway to the next indent.
             let rowStart = outlineView.convert(info.draggedImageLocation, from: nil).x
-            let threshold = outlineView.frameOfCell(atColumn: 0, row: headRow).minX + outlineView.indentationPerLevel / 2
-            if rowStart >= threshold { return (head, state.members(of: head).count) }
-            return (outlineView.parent(forItem: head), outlineView.childIndex(forItem: head) + 1)
+            let isIndented = { (row: Int) in
+                rowStart >= outlineView.frameOfCell(atColumn: 0, row: row).minX + outlineView.indentationPerLevel / 2
+            }
+            if let head = state.groupHead(of: above), outlineView.isItemExpanded(head), state.members(of: head).last === above {
+                let headRow = outlineView.row(forItem: head)
+                guard headRow >= 0 else { return nil }
+                if isIndented(headRow) { return (head, state.members(of: head).count) }
+                return (outlineView.parent(forItem: head), outlineView.childIndex(forItem: head) + 1)
+            }
+            guard above.node.section == .today, above.node.parentID == nil, !outlineView.isItemExpanded(above),
+                  state.members(of: dragged).isEmpty, isIndented(rowAbove) else { return nil }
+            return (above, state.members(of: above).count)
         }
 
         func outlineView(
@@ -493,7 +501,8 @@ struct SidebarOutline: NSViewRepresentable {
             return state.entry(id: id)
         }
 
-        /// Where a drop lands. Dropping on a folder adds to its end. Dropping on a tab isn't a place.
+        /// Where a drop lands. Dropping on a folder or a group adds to its end. Dropping on a tab
+        /// isn't a place, but right under it starts a group.
         private func destination(_ item: Any?, index: Int) -> (section: SidebarNode.Section, parentID: UUID?, index: Int?)? {
             let childIndex = index == NSOutlineViewDropOnItemIndex ? nil : index
             switch item {
@@ -503,7 +512,7 @@ struct SidebarOutline: NSViewRepresentable {
                 return (section.section, nil, childIndex.map { max($0 - offset, 0) })
             case let folder as Folder:
                 return (.favorites, folder.id, childIndex)
-            case let head as Tab where state.isGroupHead(head):
+            case let head as Tab where state.isGroupHead(head) || childIndex != nil:
                 return (.today, head.id, childIndex)
             default:
                 return nil

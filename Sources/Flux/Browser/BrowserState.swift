@@ -1543,7 +1543,7 @@ final class BrowserState {
         if section == .today, let parentID {
             // Into a group, one level deep: a tab heading a group can't join another.
             guard case .tab(let tab) = entry, let head = tabs.first(where: { $0.id == parentID }) else { return false }
-            return isGroupHead(head) && tab !== head && members(of: tab).isEmpty
+            return head.node.section == .today && head.node.parentID == nil && tab !== head && members(of: tab).isEmpty
         }
         guard section == .favorites || parentID == nil else { return false }
         // A live folder holds its source's items only, in their place.
@@ -1616,6 +1616,8 @@ final class BrowserState {
             tab.place(section: section, parentID: parentID, position: position)
             save { try profileDatabases[tab.spaceID]?.save(tab.node) }
             if let split { dissolveIfNeeded(split) }
+            // A group just made, or closed, shows the tab that joined it.
+            if section == .today, let head = tabs.first(where: { $0.id == parentID }) { setExpanded(head, true) }
         case .folder(let folder):
             folder.place(parentID: parentID, position: position)
             save { try profileDatabases[folder.spaceID]?.save(folder.node) }
