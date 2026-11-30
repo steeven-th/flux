@@ -2,6 +2,12 @@
 
 Each space has its own tabs, pinned tiles and profile, and its own look.
 
+## Switching spaces
+
+Click a space at the bottom of the sidebar, press ⌃1 to ⌃9, or swipe two fingers left or right over
+the sidebar. The sidebar follows the fingers and moves to the next or previous space once they let
+go far or fast enough.
+
 ## Customizing a space
 
 Right-click a space at the bottom of the sidebar and choose Customize Space…. The window shows the

@@ -12,6 +12,8 @@ struct PinnedGrid: NSViewRepresentable {
     /// The grid's width, given by the sidebar. The collection view sizes itself to its content, so
     /// its own width can't be used to size the tiles.
     let width: CGFloat
+    /// Another space than the selected one, shown while swiping to it.
+    var spaceID: UUID?
 
     static let minimumTileWidth: CGFloat = 44
 
@@ -35,7 +37,9 @@ struct PinnedGrid: NSViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(state: state)
+        let coordinator = Coordinator(state: state)
+        coordinator.fixedSpaceID = spaceID
+        return coordinator
     }
 
     func makeNSView(context: Context) -> NSCollectionView {
@@ -69,6 +73,7 @@ struct PinnedGrid: NSViewRepresentable {
         _ = state.selectedTab
         (collection.collectionViewLayout as? PinnedGridLayout)?.width = width
         (collection.collectionViewLayout as? PinnedGridLayout)?.tileHeight = state.pinnedTileSize.tileHeight
+        context.coordinator.fixedSpaceID = spaceID
         context.coordinator.reload()
     }
 
@@ -87,13 +92,23 @@ struct PinnedGrid: NSViewRepresentable {
         private var isAnimating = false
         private var pendingProposal: (entry: BrowserState.SidebarEntry, index: Int)?
 
+        var fixedSpaceID: UUID?
+
         init(state: BrowserState) {
             self.state = state
         }
 
+        private var selectedTab: Tab? {
+            fixedSpaceID.map(state.selectedTab(in:)) ?? state.selectedTab
+        }
+
         func reload() {
             guard !isPreviewing else { return }
-            tiles = state.pinnedTabs
+            tiles = fixedSpaceID.map { id in
+                state.entries(in: .pinned, parentID: nil, spaceID: id).compactMap { entry in
+                    if case .tab(let tab) = entry { tab } else { nil }
+                }
+            } ?? state.pinnedTabs
             collection?.reloadData()
         }
 
@@ -107,7 +122,7 @@ struct PinnedGrid: NSViewRepresentable {
         private func configure(_ item: NSCollectionViewItem, at index: Int) {
             guard let item = item as? PinnedItem, tiles.indices.contains(index) else { return }
             if let tab = tiles[index], tab.id != draggedTabID {
-                item.show(AnyView(PinnedTile(tab: tab, isSelected: state.selectedTab === tab, hover: item.hover)))
+                item.show(AnyView(PinnedTile(tab: tab, isSelected: selectedTab === tab, hover: item.hover)))
                 item.onHover = { [weak self, weak tab, weak item] isOn in
                     guard let self, let tab, let view = item?.view else { return }
                     TilePreview.shared.pointer(isOn: isOn, tab: tab, tile: view, state: self.state)

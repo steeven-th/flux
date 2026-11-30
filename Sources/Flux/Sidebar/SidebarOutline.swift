@@ -6,9 +6,13 @@ import SwiftUI
 struct SidebarOutline: NSViewRepresentable {
     let state: BrowserState
     let onNewTab: () -> Void
+    /// Another space than the selected one, shown while swiping to it.
+    var spaceID: UUID?
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(state: state, onNewTab: onNewTab)
+        let coordinator = Coordinator(state: state, onNewTab: onNewTab)
+        coordinator.fixedSpaceID = spaceID
+        return coordinator
     }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -57,8 +61,9 @@ struct SidebarOutline: NSViewRepresentable {
         _ = state.sidebarRevision
         _ = state.selectedSpaceID
         _ = state.selectedTab
+        context.coordinator.fixedSpaceID = spaceID
         if let outline = nsView.documentView as? SidebarOutlineView {
-            outline.accentColor = NSColor(state.selectedSpace.color)
+            outline.accentColor = NSColor(context.coordinator.space.color)
             if outline.rowHeight != state.sidebarDensity.rowHeight {
                 outline.rowHeight = state.sidebarDensity.rowHeight
                 outline.noteHeightOfRows(withIndexesChanged: IndexSet(0..<outline.numberOfRows))
@@ -90,6 +95,19 @@ struct SidebarOutline: NSViewRepresentable {
         private let newTab = NewTabItem()
         private var shownRevision = -1
         private var shownSpaceID: UUID?
+        var fixedSpaceID: UUID?
+
+        var spaceID: UUID {
+            fixedSpaceID ?? state.selectedSpaceID
+        }
+
+        var space: Space {
+            state.spaces.first { $0.id == spaceID } ?? state.selectedSpace
+        }
+
+        private var selectedTab: Tab? {
+            state.selectedTab(in: spaceID)
+        }
         private var isSyncingSelection = false
         private var revealedTabID: UUID?
         let groupHover = GroupHover()
@@ -103,7 +121,7 @@ struct SidebarOutline: NSViewRepresentable {
         }
 
         func reloadIfNeeded() {
-            if shownRevision != state.sidebarRevision || shownSpaceID != state.selectedSpaceID {
+            if shownRevision != state.sidebarRevision || shownSpaceID != spaceID {
                 reload()
             } else {
                 syncSelection()
@@ -113,13 +131,13 @@ struct SidebarOutline: NSViewRepresentable {
         func reload() {
             guard let outline else { return }
             shownRevision = state.sidebarRevision
-            shownSpaceID = state.selectedSpaceID
+            shownSpaceID = spaceID
             outline.reloadData()
-            for section in sections where !state.isCollapsed(section.section) {
+            for section in sections where !state.isCollapsed(section.section, in: spaceID) {
                 outline.expandItem(section)
             }
             expandFolders(in: nil)
-            for entry in state.entries(in: .today, parentID: nil) {
+            for entry in state.entries(in: .today, parentID: nil, spaceID: spaceID) {
                 guard case .tab(let tab) = entry, tab.node.isExpanded, state.isGroupHead(tab) else { continue }
                 outline.expandItem(tab)
             }
@@ -127,7 +145,7 @@ struct SidebarOutline: NSViewRepresentable {
         }
 
         private func expandFolders(in parent: Folder?) {
-            for entry in state.entries(in: .favorites, parentID: parent?.id) {
+            for entry in state.entries(in: .favorites, parentID: parent?.id, spaceID: spaceID) {
                 guard case .folder(let folder) = entry, folder.node.isExpanded else { continue }
                 outline?.expandItem(folder)
                 expandFolders(in: folder)
@@ -138,7 +156,7 @@ struct SidebarOutline: NSViewRepresentable {
             guard let outline else { return }
             isSyncingSelection = true
             defer { isSyncingSelection = false }
-            if let tab = state.selectedTab {
+            if let tab = selectedTab {
                 let item: NSObject = state.split(of: tab) ?? tab
                 // Only when the selection changes, so that a folder closed over the selected tab
                 // stays closed.
@@ -198,10 +216,10 @@ struct SidebarOutline: NSViewRepresentable {
             case nil:
                 return [sections[0], separator, sections[1]]
             case let section as SectionItem:
-                let entries = state.entries(in: section.section, parentID: nil).map(\.object)
+                let entries = state.entries(in: section.section, parentID: nil, spaceID: spaceID).map(\.object)
                 return section.section == .today ? [newTab] + entries : entries
             case let folder as Folder:
-                return state.entries(in: .favorites, parentID: folder.id).map(\.object)
+                return state.entries(in: .favorites, parentID: folder.id, spaceID: spaceID).map(\.object)
             case let head as Tab:
                 return state.members(of: head)
             default:
@@ -375,7 +393,7 @@ struct SidebarOutline: NSViewRepresentable {
         private func pane(of split: Split, clickedIn outline: NSOutlineView, row: Int) -> Tab? {
             let panes = state.panes(of: split)
             guard !panes.isEmpty, let event = NSApp.currentEvent, event.type == .leftMouseDown || event.type == .leftMouseUp else {
-                return panes.first { $0 === state.selectedTab } ?? panes.first
+                return panes.first { $0 === selectedTab } ?? panes.first
             }
             let cell = outline.frameOfCell(atColumn: 0, row: row)
             let x = outline.convert(event.locationInWindow, from: nil).x - cell.minX

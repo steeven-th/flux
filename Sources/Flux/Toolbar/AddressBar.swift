@@ -7,6 +7,8 @@ struct AddressBar: View {
     @Bindable var state: BrowserState
     let isSidebarHovered: Bool
     let showCommandBar: () -> Void
+    /// Another space than the selected one, shown while swiping to it.
+    var spaceID: UUID?
 
     @State private var showsOptions = false
 
@@ -24,12 +26,12 @@ struct AddressBar: View {
             .buttonStyle(.plain)
             .padding(.leading, 8)
 
-            if let tab = state.selectedTab {
+            if let tab = shownTab {
                 ZoomButton(state: state, tab: tab)
                 TranslationButton(tab: tab)
             }
 
-            if let tab = state.selectedTab, isSidebarHovered || showsOptions {
+            if let tab = shownTab, isSidebarHovered || showsOptions {
                 ForEach(state.pinnedExtensionsInSelectedSpace) { item in
                     ExtensionButton(item: item, profile: state.selectedProfile, currentPage: { tab.browserView }, size: 16)
                 }
@@ -52,7 +54,7 @@ struct AddressBar: View {
         .background {
             ZStack(alignment: .leading) {
                 Rectangle().fill(.primary.opacity(0.06))
-                if let progress = state.selectedTab?.loadProgress, progress < 1 {
+                if let progress = shownTab?.loadProgress, progress < 1 {
                     GeometryReader { geometry in
                         Rectangle()
                             .fill(state.selectedSpace.color.opacity(0.3))
@@ -62,10 +64,10 @@ struct AddressBar: View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .animation(.easeOut(duration: 0.2), value: state.selectedTab?.loadProgress)
+            .animation(.easeOut(duration: 0.2), value: shownTab?.loadProgress)
         }
         .popover(isPresented: isAsking, arrowEdge: .bottom) {
-            if let tab = state.selectedTab {
+            if let tab = shownTab {
                 if let request = tab.permissionRequest {
                     PermissionPrompt(request: request, onAnswer: tab.answerPermission)
                 } else if let chooser = tab.deviceChooser {
@@ -82,11 +84,11 @@ struct AddressBar: View {
     private var isAsking: Binding<Bool> {
         Binding(
             get: {
-                guard let tab = state.selectedTab else { return false }
+                guard spaceID == nil, let tab = shownTab else { return false }
                 return tab.permissionRequest != nil || tab.deviceChooser != nil || tab.saveOffer != nil
             },
             set: {
-                guard !$0, let tab = state.selectedTab else { return }
+                guard !$0, let tab = shownTab else { return }
                 if tab.permissionRequest != nil {
                     tab.answerPermission(nil)
                 } else if tab.deviceChooser != nil {
@@ -98,8 +100,12 @@ struct AddressBar: View {
         )
     }
 
+    private var shownTab: Tab? {
+        spaceID.map(state.selectedTab(in:)) ?? state.selectedTab
+    }
+
     private var text: String {
-        guard let url = state.selectedTab?.url else { return String(localized: "Search or Enter URL") }
+        guard let url = shownTab?.url else { return String(localized: "Search or Enter URL") }
         guard let host = URL(string: url)?.host() else { return url }
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }

@@ -470,6 +470,12 @@ final class BrowserState {
         extensionLists[id]?.extensions ?? []
     }
 
+    /// The tab a space shows once selected.
+    func selectedTab(in spaceID: UUID) -> Tab? {
+        guard spaceID != selectedSpaceID else { return selectedTab }
+        return selectedTabIDs[spaceID].flatMap { id in tabs.first { $0.id == id } }
+    }
+
     var tabsInSelectedSpace: [Tab] {
         tabs.filter { $0.spaceID == selectedSpaceID }
     }
@@ -1806,8 +1812,8 @@ final class BrowserState {
         save { try profileDatabases[folder.spaceID]?.save(folder.node) }
     }
 
-    func isCollapsed(_ section: SidebarNode.Section) -> Bool {
-        collapsedSections(in: selectedSpaceID).contains(section.rawValue)
+    func isCollapsed(_ section: SidebarNode.Section, in spaceID: UUID? = nil) -> Bool {
+        collapsedSections(in: spaceID ?? selectedSpaceID).contains(section.rawValue)
     }
 
     func setCollapsed(_ section: SidebarNode.Section, _ isCollapsed: Bool) {
