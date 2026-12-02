@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.7.0](https://github.com/steeven-th/flux/compare/v0.6.0...v0.7.0) (2026-11-30)
+
+
+### New
+
+* **sidebar:** group tabs by dragging one right below another ([b0513aa](https://github.com/steeven-th/flux/commit/b0513aabdc99667721d5fdad2d372dc4ff55675a))
+* **sidebar:** rename a tab, which keeps its name when the page's title changes ([9a3bc81](https://github.com/steeven-th/flux/commit/9a3bc81194d0b0e41342cc1bc3b7ea6e34f89ebe))
+* **sidebar:** share a folder or a space by a link, and copy a folder's links ([7c312ea](https://github.com/steeven-th/flux/commit/7c312eab4668ce9334e7bb6d98e827618aa967af))
+* **spaces:** export spaces to a file and add them back ([bb68e4a](https://github.com/steeven-th/flux/commit/bb68e4afe4521d23aa6f161e8cf2422284410466))
+* **spaces:** swipe two fingers over the sidebar to move between spaces ([9c8e85b](https://github.com/steeven-th/flux/commit/9c8e85be7a83ebf49dddb0a91cf18af5d110fc01))
+
+
+### Fixed
+
+* **window:** keep clicks at the top of a page from moving or zooming the window ([81bf836](https://github.com/steeven-th/flux/commit/81bf836bbfcfcd00784aa72caa9e5411cd6c7665))
+
 ## [0.6.0](https://github.com/steeven-th/flux/compare/v0.5.1...v0.6.0) (2026-11-20)
 
 
